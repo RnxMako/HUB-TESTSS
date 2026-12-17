@@ -1,3 +1,4 @@
+--[[ MAKO UI Library (Obsidian based) • Bright Blue Edition ]]
 local cloneref = (cloneref or clonereference or function(instance: any)
     return instance
 end)
@@ -34,7 +35,7 @@ local CustomImageManager = {}
 local CustomImageManagerAssets = {
     TransparencyTexture = {
         RobloxId = 139785960036434,
-        Path = "Obsidian/assets/TransparencyTexture.png",
+        Path = "MAKO/assets/TransparencyTexture.png",
         URL = BaseURL .. "assets/TransparencyTexture.png",
 
         Id = nil,
@@ -42,7 +43,7 @@ local CustomImageManagerAssets = {
 
     SaturationMap = {
         RobloxId = 4155801252,
-        Path = "Obsidian/assets/SaturationMap.png",
+        Path = "MAKO/assets/SaturationMap.png",
         URL = BaseURL .. "assets/SaturationMap.png",
 
         Id = nil,
@@ -50,7 +51,7 @@ local CustomImageManagerAssets = {
 
     LoadingIcon = {
         RobloxId = 97544096941083,
-        Path = "Obsidian/assets/LoadingIcon.png",
+        Path = "MAKO/assets/LoadingIcon.png",
         URL = BaseURL .. "assets/LoadingIcon.png",
 
         Id = nil,
@@ -58,7 +59,7 @@ local CustomImageManagerAssets = {
 
     CheckIcon = {
         RobloxId = 97682394690683,
-        Path = "Obsidian/assets/CheckIcon.png",
+        Path = "MAKO/assets/CheckIcon.png",
         URL = BaseURL .. "assets/CheckIcon.png",
 
         Id = nil,
@@ -102,7 +103,7 @@ do
 
         CustomImageManagerAssets[AssetName] = {
             RobloxId = RobloxAssetId,
-            Path = string.format("Obsidian/custom_assets/%s", AssetName),
+            Path = string.format("MAKO/custom_assets/%s", AssetName),
             URL = URL,
 
             Id = nil,
@@ -403,7 +404,7 @@ local Templates = {
         --// Toggle Button (square, animated) \\--
         ShowToggleButton = true,
         ToggleButtonIcon = 95201246357962,
-        ToggleButtonSize = 48,
+        ToggleButtonSize = 60,
         ToggleButtonSide = nil, -- "Left" / "Right" (defaults to MobileButtonsSide)
 
         --// Responsive \\--
@@ -484,8 +485,8 @@ local Templates = {
         FooterButtons = {}
     },
     Loading = {
-        Title = "mspaint",
-        Icon = 95816097006870,
+        Title = "MAKO",
+        Icon = 95201246357962,
         IconSize = UDim2.fromOffset(30, 30),
 
         LoadingIcon = CustomImageManager.GetAsset("LoadingIcon"),
@@ -1931,7 +1932,7 @@ local function SetAlwaysOnTop(Gui: ScreenGui, Enabled: boolean)
 end
 
 local ScreenGui = New("ScreenGui", {
-    Name = "Obsidian",
+    Name = "MAKO",
     DisplayOrder = 998,
     ResetOnSpawn = false,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -3491,12 +3492,14 @@ function Library:AddDraggableButton(...)
     local Func
     local ExcludeScaling
     local ExcludeDragging
+    local TextSize = 16
 
     if typeof(Params) == "table" then
         Text = Params.Text
         Func = Params.Callback or Params.Func
         ExcludeScaling = Params.ExcludeScaling
         ExcludeDragging = Params.ExcludeDragging
+        TextSize = Params.TextSize or 16
     elseif typeof(Params) == "string" then
         Text = Params
         Func = select(2, ...)
@@ -3512,7 +3515,7 @@ function Library:AddDraggableButton(...)
     local Button = New("TextButton", {
         BackgroundColor3 = "BackgroundColor",
         Position = UDim2.fromOffset(6, 6),
-        TextSize = 16,
+        TextSize = TextSize,
         ZIndex = 1,
         Parent = Floats,
     })
@@ -3548,10 +3551,10 @@ function Library:AddDraggableButton(...)
     end)
 
     function DraggableButton:SetText(Text: string)
-        local X, Y = Library:GetTextBounds(Text, Library.Scheme.Font, 16)
+        local X, Y = Library:GetTextBounds(Text, Library.Scheme.Font, TextSize)
 
         Button.Text = Text
-        Button.Size = UDim2.fromOffset(X * 2, Y * 2)
+        Button.Size = UDim2.fromOffset(math.max(X * 1.6, 84), math.max(Y * 2.2, 40))
     end
 
     if not ExcludeDragging then
@@ -3769,7 +3772,7 @@ function Library:AddToggleButton(Info)
     Info = typeof(Info) == "table" and Info or {}
 
     local Icon = Info.Icon or 95201246357962
-    local Size = Info.Size or 48
+    local Size = Info.Size or 60
     local Func = Info.Callback or Info.Func or function()
         Library:Toggle()
     end
@@ -16064,7 +16067,7 @@ function Library:CreateWindow(WindowInfo)
 
     do
         local ButtonSide = WindowInfo.ToggleButtonSide or WindowInfo.MobileButtonsSide or "Left"
-        local ButtonSize = math.clamp(tonumber(WindowInfo.ToggleButtonSize) or 48, 32, 96)
+        local ButtonSize = math.clamp(tonumber(WindowInfo.ToggleButtonSize) or 60, 36, 110)
         local ShowButtons = WindowInfo.ShowToggleButton ~= false and WindowInfo.ShowMobileButtons ~= false
 
         local ToggleButton = Library:AddToggleButton({
@@ -16078,18 +16081,33 @@ function Library:CreateWindow(WindowInfo)
         ToggleButton:SetVisible(ShowButtons)
 
         if Library.IsMobile then
-            local LockButton = Library:AddDraggableButton("Lock", function(self)
-                Library.CantDragForced = not Library.CantDragForced
-                self:SetText(Library.CantDragForced and "Unlock" or "Lock")
-            end, true)
+            local LockButton = Library:AddDraggableButton({
+                Text = "Lock",
+                TextSize = 20,
+                ExcludeScaling = true,
+                Callback = function(self)
+                    Library.CantDragForced = not Library.CantDragForced
+                    self:SetText(Library.CantDragForced and "Unlock" or "Lock")
+                end,
+            })
 
             local BasePosition = ToggleButton.Button.Position
-            LockButton.Button.Position = UDim2.new(
-                BasePosition.X.Scale,
-                BasePosition.X.Offset,
-                BasePosition.Y.Scale,
-                BasePosition.Y.Offset + ButtonSize + 10
-            )
+            local Offset = ButtonSize + 12
+            if ButtonSide == "Right" then
+                LockButton.Button.Position = UDim2.new(
+                    BasePosition.X.Scale,
+                    BasePosition.X.Offset - 96,
+                    BasePosition.Y.Scale,
+                    BasePosition.Y.Offset + (ButtonSize - 44) / 2
+                )
+            else
+                LockButton.Button.Position = UDim2.new(
+                    BasePosition.X.Scale,
+                    BasePosition.X.Offset + Offset,
+                    BasePosition.Y.Scale,
+                    BasePosition.Y.Offset + (ButtonSize - 44) / 2
+                )
+            end
             LockButton.Button.Visible = ShowButtons
         end
     end
@@ -16264,7 +16282,7 @@ function Library:CreateLoading(LoadingInfo)
 
     --// ScreenGui \\--
     local ScreenGui = New("ScreenGui", {
-        Name = "ObsidianLoading",
+        Name = "MAKOLoading",
         DisplayOrder = 999,
         ResetOnSpawn = false
     })
@@ -16956,6 +16974,9 @@ Library:GiveSignal(Teams.ChildAdded:Connect(OnTeamChange))
 Library:GiveSignal(Teams.ChildRemoved:Connect(OnTeamChange))
 
 function Library:Unload()
+    if Library.Unloaded then
+        return
+    end
     Library.Unloaded = true
 
     --// Disconnect connections
@@ -16996,6 +17017,14 @@ function Library:Unload()
     if Library.ActiveLoading then
         Library.ActiveLoading:Destroy()
     end
+
+    if Library.ToggleButton then
+        pcall(function() Library.ToggleButton:Destroy() end)
+        Library.ToggleButton = nil
+    end
+
+    pcall(function() ModalElement.Modal = false end)
+    pcall(RestoreMouseIcon)
 
     if Library.KeybindMenu then
         Library.KeybindMenu:Destroy()
@@ -17043,7 +17072,9 @@ function Library:Unload()
     Library.KeybindMenu = nil
 
     getgenv().Library = nil
+    getgenv().MAKO = nil
 end
 
 getgenv().Library = Library
+getgenv().MAKO = Library
 return Library
